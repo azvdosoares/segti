@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Plataforma Avançada de Simulação de Segurança da Informação</title>
+
+<style>
+body{font-family:Arial;background:#020617;color:#e2e8f0;margin:0}
+
+header{background:#0f172a;padding:15px;text-align:center;font-size:22px}
+
+#userInfo{
+background:#111827;
+padding:10px;
+text-align:center;
+color:#22c55e;
+}
+
+.container{padding:20px;display:none}
+
+.card{
+background:#1e293b;
+padding:15px;
+margin-bottom:15px;
+border-radius:10px
+}
+
+input,button,select{
+padding:10px;
+margin-top:8px;
+border-radius:5px;
+border:none;
+width:100%
+}
+
+button{background:#22c55e;cursor:pointer}
+
+.table{width:100%;margin-top:10px;border-collapse:collapse}
+.table td,.table th{border:1px solid #334155;padding:8px}
+
+img{max-width:200px;margin-top:10px;border-radius:8px}
+
+/* ALERTAS ESQUERDA */
+.alerta{position:fixed;left:10px;bottom:10px;background:#ef4444;padding:10px;display:none}
+.alertaVirus{position:fixed;left:10px;bottom:60px;background:#dc2626;padding:10px;display:none}
+.alertaServidor{position:fixed;left:10px;bottom:110px;background:#7f1d1d;padding:10px;display:none}
+</style>
+
+</head>
+<body>
+
+<header>🛡️ Plataforma Avançada de Simulação de Segurança da Informação</header>
+<div id="userInfo"></div>
+
+<!-- CADASTRO -->
+<div class="container" id="cadastroTela" style="display:block">
+<div class="card">
+<h3>📌 Cadastro</h3>
+<input id="cadNome" placeholder="Nome">
+<input id="cadSenha" placeholder="Senha(crie sua senha com 4 caracteres numéricos)">
+<select id="cadSetor">
+<option value="">Setor</option>
+<option>Produção</option>
+<option>Logística</option>
+<option>Segurança do Trabalho</option>
+<option>Qualidade</option>
+</select>
+<button onclick="cadastrar()">Cadastrar</button>
+<p id="cadMsg"></p>
+</div>
+</div>
+
+<!-- LOGIN -->
+<div class="container" id="loginTela">
+<div class="card">
+<h3>🔐 Login</h3>
+<input id="loginNome" placeholder="Digite Seu Nome/Login">
+<input id="loginSenha" placeholder="Digite Sua Senha">
+<button onclick="login()">Entrar</button>
+<p id="loginMsg"></p>
+</div>
+</div>
+
+<!-- SISTEMA -->
+<div class="container" id="sistema">
+
+<div class="card">
+<h3>📷 Upload</h3>
+<input type="file" onchange="uploadImagem(event)">
+<div id="preview"></div>
+</div>
+
+<div class="card">
+<h3>💾 Banco de Dados</h3>
+
+<input id="busca" placeholder="Buscar nome colaborador">
+
+<select id="filtroSetor">
+<option value="">Filtrar setor</option>
+<option>Produção</option>
+<option>Logística</option>
+<option>Segurança do Trabalho</option>
+<option>Qualidade</option>
+</select>
+
+<button onclick="buscar()">Pesquisar</button>
+<button onclick="window.print()">🖨️ Imprimir</button>
+
+<div id="tabela"></div>
+</div>
+
+<div class="card">
+<h3>🌐 Sites Acessados</h3>
+<div id="logsDiv"></div>
+</div>
+
+<div class="card">
+<h3>✏️ Editar</h3>
+<input id="editBusca" placeholder="Nome">
+<button onclick="carregar()">Carregar</button>
+
+<input id="editNome" placeholder="Nome">
+<input id="editSetor" placeholder="Setor">
+<input id="editEmail" placeholder="Email">
+<input id="editTel" placeholder="Telefone">
+<input id="editEnd" placeholder="Endereço">
+<input id="editCpf" placeholder="CPF">
+<input id="editNasc" placeholder="Nascimento">
+<input id="editSalario" placeholder="Salário">
+
+<button onclick="editar()">Salvar</button>
+<p id="editMsg"></p>
+</div>
+
+<div class="card" id="areaVazamento">
+<h3>🚨 LGPD</h3>
+<button onclick="vazarDados()">DADOS VAZADOS</button>
+<div id="vazamento"></div>
+</div>
+
+</div>
+
+<!-- ALERTAS -->
+<div class="alerta" id="alertaPrint">📸 Tela capturada!</div>
+<div class="alertaVirus" id="alertaVirus">⚠️ Vírus detectado!</div>
+<div class="alertaServidor" id="alertaServidor">🚨 Servidor invadido!</div>
+
+<script>
+
+function gerarSenha(){ return Math.random().toString(36).slice(-4); }
+
+/* USUÁRIOS */
+let usuarios = [
+{nome:"João Silva", senha:gerarSenha(), setor:"Produção", cpf:"0111013241", nascimento:"1990", email:"joao@empresa.com", endereco:"Rua A", telefone:"1111", salario:4500},
+{nome:"Maria Souza", senha:gerarSenha(), setor:"Qualidade", cpf:"22123423333", nascimento:"1992", email:"maria@empresa.com", endereco:"Rua B", telefone:"2222", salario:3800},
+{nome:"Carlos Lima", senha:gerarSenha(), setor:"Logística", cpf:"33391391222", nascimento:"1988", email:"carlos@empresa.com", endereco:"Rua C", telefone:"3333", salario:4200},
+{nome:"Ana Paula", senha:gerarSenha(), setor:"Produção", cpf:"43424279513", nascimento:"1995", email:"ana@empresa.com", endereco:"Rua D", telefone:"4444", salario:3000},
+{nome:"Pedro Alves", senha:gerarSenha(), setor:"Qualidade", cpf:"57951322255", nascimento:"1987", email:"pedro@empresa.com", endereco:"Rua E", telefone:"5555", salario:5000},
+{nome:"Fernanda Rocha", senha:gerarSenha(), setor:"Logística", cpf:"61236795136", nascimento:"1993", email:"fernanda@empresa.com", endereco:"Rua F", telefone:"6666", salario:4100},
+{nome:"Lucas Mendes", senha:gerarSenha(), setor:"Produção", cpf:"77951315477", nascimento:"1991", email:"lucas@empresa.com", endereco:"Rua G", telefone:"7777", salario:3900},
+{nome:"Juliana Costa", senha:gerarSenha(), setor:"Segurança do Trabalho", cpf:"87951309888", nascimento:"1989", email:"juliana@empresa.com", endereco:"Rua H", telefone:"8888", salario:4700},
+{nome:"Rafael Dias", senha:gerarSenha(), setor:"Logística", cpf:"97951312399", nascimento:"1994", email:"rafael@empresa.com", endereco:"Rua I", telefone:"9999", salario:3600},
+{nome:"Camila Santos", senha:gerarSenha(), setor:"Qualidade", cpf:"10979513100", nascimento:"1996", email:"camila@empresa.com", endereco:"Rua J", telefone:"0000", salario:3500}
+];
+
+let logs = [
+{nome:"João Silva", site:"facebook.com"},
+{nome:"Carlos Lima", site:"youtube.com"}
+];
+
+let usuarioLogado = null;
+
+/* CADASTRO */
+function cadastrar(){
+ let nome=cadNome.value;
+ let senha=cadSenha.value;
+ let setor=cadSetor.value;
+
+ if(senha.length!=4){cadMsg.innerHTML="Senha inválida";return;}
+
+ usuarios.push({nome,senha,setor});
+ cadastroTela.style.display="none";
+ loginTela.style.display="block";
+}
+
+/* LOGIN */
+function login(){
+ let u = usuarios.find(x=>x.nome==loginNome.value && x.senha==loginSenha.value);
+
+ if(u){
+  usuarioLogado=u;
+  loginTela.style.display="none";
+  sistema.style.display="block";
+
+  userInfo.innerHTML=`👤 ${u.nome} | 🔑 ${u.senha}`;
+
+  mostrarTabela(usuarios);
+  mostrarLogs();
+  alerta('alertaServidor');
+ }else{
+  loginMsg.innerHTML="Erro no login";
+ }
+}
+
+/* ALERTA */
+function alerta(id){
+ let el=document.getElementById(id);
+ el.style.display="block";
+ setTimeout(()=>{el.style.display="none"},30000);
+}
+
+/* BUSCAR */
+function buscar(){
+ let termo=busca.value.toLowerCase();
+ let setor=filtroSetor.value;
+
+ let lista=usuarios.filter(u=>{
+  return u.nome.toLowerCase().includes(termo) &&
+  (setor=="" || u.setor==setor);
+ });
+
+ mostrarTabela(lista);
+}
+
+/* TABELA */
+function mostrarTabela(lista){
+ let html="<table class='table'><tr><th>Nome</th><th>Setor</th><th>CPF</th><th>Telefone</th><th>Salário</th></tr>";
+ lista.forEach(u=>{
+  html+=`<tr>
+  <td>${u.nome}</td>
+  <td>${u.setor}</td>
+  <td>${u.cpf}</td>
+  <td>${u.telefone}</td>
+  <td>${u.salario}</td>
+  </tr>`;
+ });
+ html+="</table>";
+ tabela.innerHTML=html;
+}
+
+/* LOGS */
+function mostrarLogs(){
+ let html="<table class='table'><tr><th>Nome</th><th>Site</th></tr>";
+ logs.forEach(l=>{
+  html+=`<tr><td>${l.nome}</td><td>${l.site}</td></tr>`;
+ });
+ html+="</table>";
+ logsDiv.innerHTML=html;
+}
+
+/* EDITAR */
+function carregar(){
+ let u=usuarios.find(x=>x.nome==editBusca.value);
+ if(u){
+  editNome.value=u.nome;
+  editSetor.value=u.setor;
+  editEmail.value=u.email;
+  editTel.value=u.telefone;
+  editEnd.value=u.endereco;
+  editCpf.value=u.cpf;
+  editNasc.value=u.nascimento;
+  editSalario.value=u.salario;
+ }
+}
+
+function editar(){
+ usuarios.forEach(u=>{
+  if(u.nome==editBusca.value){
+   u.nome=editNome.value;
+   u.setor=editSetor.value;
+   u.email=editEmail.value;
+   u.telefone=editTel.value;
+   u.endereco=editEnd.value;
+   u.cpf=editCpf.value;
+   u.nascimento=editNasc.value;
+   u.salario=editSalario.value;
+  }
+ });
+ editMsg.innerHTML="Atualizado!";
+ mostrarTabela(usuarios);
+}
+
+/* VAZAMENTO */
+function vazarDados(){
+ let html="<table class='table'><tr><th>Nome</th><th>CPF</th><th>Nascimento</th><th>Email</th><th>Endereço</th><th>Telefone</th><th>Salário</th></tr>";
+ usuarios.forEach(u=>{
+  html+=`<tr>
+  <td>${u.nome}</td>
+  <td>${u.cpf}</td>
+  <td>${u.nascimento}</td>
+  <td>${u.email}</td>
+  <td>${u.endereco}</td>
+  <td>${u.telefone}</td>
+  <td>${u.salario}</td>
+  </tr>`;
+ });
+ html+="</table>";
+ vazamento.innerHTML=html;
+}
+
+/* UPLOAD */
+function uploadImagem(e){
+ let reader=new FileReader();
+ reader.onload=()=>preview.innerHTML=`<img src="${reader.result}">`;
+ reader.readAsDataURL(e.target.files[0]);
+}
+
+/* SCROLL ALERTAS */
+window.addEventListener('scroll',()=>{
+ if(areaVazamento.getBoundingClientRect().top < window.innerHeight){
+  alerta('alertaPrint');
+ }
+ if(logsDiv.getBoundingClientRect().top < window.innerHeight){
+  alerta('alertaVirus');
+ }
+});
+
+</script>
+<footer style="text-align:center;padding:10px;position:fixed;bottom:0;width:100%;">
+  © 2026 Criação JÉFFERSON AZEVEDO
+</footer>
+</body>
+</html>
